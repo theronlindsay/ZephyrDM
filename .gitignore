@@ -1,0 +1,10 @@
+# spike build products
+inputbridge/spike/gpfwd
+inputbridge/spike/gpprobe
+inputbridge/spike/mapsteam
+inputbridge/spike/virtgamepad
+*.o
+
+# editor / OS
+*~
+.DS_Store
