@@ -1,0 +1,160 @@
+{
+  "device": {
+    "vendor": "0x28de",
+    "product": "0x1304",
+    "note": "Steam Controller lizard mode (Steam not running)"
+  },
+  "bindings": [
+    {
+      "control": "face_a",
+      "skipped": false,
+      "type": "key",
+      "code": 28,
+      "label": "KEY_ENTER",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "face_b",
+      "skipped": true
+    },
+    {
+      "control": "face_x",
+      "skipped": true
+    },
+    {
+      "control": "face_y",
+      "skipped": false,
+      "type": "key",
+      "code": 1,
+      "label": "KEY_ESC",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "dpad_up",
+      "skipped": false,
+      "type": "key",
+      "code": 103,
+      "label": "KEY_UP",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "dpad_down",
+      "skipped": false,
+      "type": "key",
+      "code": 108,
+      "label": "KEY_DOWN",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "dpad_left",
+      "skipped": false,
+      "type": "key",
+      "code": 105,
+      "label": "KEY_LEFT",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "dpad_right",
+      "skipped": false,
+      "type": "key",
+      "code": 106,
+      "label": "KEY_RIGHT",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "bumper_l",
+      "skipped": false,
+      "type": "key",
+      "code": 273,
+      "label": "BTN_RIGHT",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "bumper_r",
+      "skipped": false,
+      "type": "key",
+      "code": 272,
+      "label": "BTN_LEFT",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "back",
+      "skipped": false,
+      "type": "key",
+      "code": 15,
+      "label": "KEY_TAB",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "start",
+      "skipped": false,
+      "type": "key",
+      "code": 1,
+      "label": "KEY_ESC",
+      "node": "/dev/input/event3",
+      "device_name": "Valve Software Steam Controller Puck Keyboard"
+    },
+    {
+      "control": "guide",
+      "skipped": true
+    },
+    {
+      "control": "trigger_r",
+      "skipped": false,
+      "type": "key",
+      "code": 272,
+      "label": "BTN_LEFT",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "trigger_l",
+      "skipped": false,
+      "type": "key",
+      "code": 273,
+      "label": "BTN_RIGHT",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "grip_l",
+      "skipped": false,
+      "type": "key",
+      "code": 272,
+      "label": "BTN_LEFT",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "grip_r",
+      "skipped": true
+    },
+    {
+      "control": "right_pad",
+      "skipped": false,
+      "type": "rel",
+      "code": 0,
+      "label": "REL_X",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    },
+    {
+      "control": "left_pad",
+      "skipped": false,
+      "type": "rel",
+      "code": 12,
+      "label": "code_12",
+      "node": "/dev/input/event2",
+      "device_name": "Valve Software Steam Controller Puck Mouse"
+    }
+  ]
+}

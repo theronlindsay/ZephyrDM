@@ -1,0 +1,9 @@
+# ZephyrDM — greeter access to controllers (fallback / future QML plugin).
+# Joystick nodes + Steam Controller puck (lizard keyboard/mouse) readable by
+# the input group. The greeter-time forwarder currently runs as root; this
+# rule keeps options open for an in-process bridge running as user sddm.
+
+KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="?*", GROUP="input", MODE="0660"
+# Steam Controller 2 puck (28de:1304) — all interfaces (kbd/mouse/hidraw)
+SUBSYSTEM=="input", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="1304", GROUP="input", MODE="0660"
+KERNEL=="hidraw*", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="1304", GROUP="input", MODE="0660"

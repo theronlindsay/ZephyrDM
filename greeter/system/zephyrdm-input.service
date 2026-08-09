@@ -1,0 +1,14 @@
+[Unit]
+Description=ZephyrDM gamepad input for SDDM greeter
+Documentation=file:///usr/share/sddm/themes/zephyrdm
+BindsTo=sddm.service
+After=sddm.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/zephyrdm/zephyrdm-greeter-inputd
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=sddm.service

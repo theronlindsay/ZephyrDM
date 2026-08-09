@@ -1,0 +1,10 @@
+module components
+Theme 1.0 Theme.qml
+SessionDefaults 1.0 SessionDefaults.qml
+ButtonHints 1.0 ButtonHints.qml
+UserTiles 1.0 UserTiles.qml
+SessionPicker 1.0 SessionPicker.qml
+PinPad 1.0 PinPad.qml
+OnScreenKeyboard 1.0 OnScreenKeyboard.qml
+GamepadMode 1.0 GamepadMode.qml
+KeyboardMode 1.0 KeyboardMode.qml

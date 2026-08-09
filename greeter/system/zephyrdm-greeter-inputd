@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Run gpfwd only while the login screen owns seat0 (no active user session).
+# Started as root via zephyrdm-input.service so /dev/input and /dev/uinput work.
+# Stops when a user session becomes active so games keep their controllers.
+
+set -euo pipefail
+
+GPFWD="${GPFWD:-/usr/libexec/zephyrdm/gpfwd}"
+PIDFILE=/run/zephyrdm-gpfwd.pid
+LOG=/var/log/zephyrdm-gpfwd.log
+
+if [[ ! -x "$GPFWD" ]]; then
+    echo "zephyrdm-greeter-inputd: missing $GPFWD" >&2
+    exit 1
+fi
+
+cleanup() {
+    if [[ -f "$PIDFILE" ]]; then
+        local pid
+        pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+        if [[ -n "${pid:-}" ]]; then
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+        rm -f "$PIDFILE"
+    fi
+}
+trap cleanup EXIT INT TERM
+
+# True when seat0 still has a logged-in *user* session (desktop, even if not
+# foreground). Do not grab pads in that case — games need the controllers.
+seat0_user_logged_in() {
+    local sid class seat state
+    while read -r sid _; do
+        [[ -z "$sid" ]] && continue
+        class="$(loginctl show-session "$sid" -p Class --value 2>/dev/null || true)"
+        seat="$(loginctl show-session "$sid" -p Seat --value 2>/dev/null || true)"
+        state="$(loginctl show-session "$sid" -p State --value 2>/dev/null || true)"
+        if [[ "$class" == "user" && "$seat" == "seat0" \
+                && ( "$state" == "active" || "$state" == "online" ) ]]; then
+            return 0
+        fi
+    done < <(loginctl list-sessions --no-legend 2>/dev/null || true)
+    return 1
+}
+
+# True when we should forward gamepads into the greeter.
+# Prefer "no seat0 user session" over fragile greeter-process name matching —
+# Fedora's Wayland greeter path did not reliably show up under `pgrep -u sddm`.
+at_login_screen() {
+    if seat0_user_logged_in; then
+        return 1
+    fi
+    return 0
+}
+
+gpfwd_running() {
+    [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null
+}
+
+mkdir -p "$(dirname "$LOG")"
+: >>"$LOG"
+
+echo "$(date -Is) greeter-inputd starting" >>"$LOG"
+
+while true; do
+    if at_login_screen; then
+        if ! gpfwd_running; then
+            echo "$(date -Is) login screen — starting gpfwd" >>"$LOG"
+            "$GPFWD" >>"$LOG" 2>&1 &
+            echo $! >"$PIDFILE"
+        fi
+    else
+        if gpfwd_running; then
+            echo "$(date -Is) user session active — stopping gpfwd" >>"$LOG"
+            cleanup
+            trap cleanup EXIT INT TERM
+        fi
+    fi
+    sleep 0.4
+done

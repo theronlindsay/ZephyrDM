@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=ZephyrDM
+Description=Gamepad-aware SDDM greeter — big-picture login with keyboard fallback
+Author=ZephyrDM
+Copyright=(c) 2026
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1.0
+Website=https://github.com/theron/ZephyrDM
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=zephyrdm
+Theme-API=2.0
+QtVersion=6

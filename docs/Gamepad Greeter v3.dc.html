@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e27; --bg2:#0e1330; --surf:#171d40; --surf2:#212a58;
+  --tx:#e8eef5; --tx2:#8b95b5; --line:rgba(232,238,245,.13);
+  --acc:#00b4d8; --acc-d:#07293a; --err:#ef476f;
+  --padx:clamp(40px,5vw,110px); --pady:clamp(26px,4vh,60px);
+}
+[data-theme="light"]{
+  --bg:#eceff6; --bg2:#e4e8f2; --surf:#ffffff; --surf2:#e7ecf6;
+  --tx:#0b1130; --tx2:#4a5474; --line:rgba(11,17,48,.15);
+  --acc:#00607f; --acc-d:#d2e9f2; --err:#a30f36;
+}
+html,body{margin:0;padding:0;background:var(--bg);}
+body{font-family:Archivo,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+*{box-sizing:border-box;}
+button{font-family:inherit;}
+a{color:var(--acc);} a:hover{color:var(--tx);}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{10%,90%{transform:translateX(-5px)}30%,70%{transform:translateX(9px)}50%{transform:translateX(-9px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div data-theme="{{ theme }}" tabindex="0" ref="{{ stageRef }}" onKeyDown="{{ onKey }}" role="application" aria-label="Gamepad login" style="min-height:100vh;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;outline:none;position:relative;overflow:hidden;">
+
+  <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(1400px 760px at 50% -12%,rgba(0,180,216,.13),transparent 72%);"></div>
+
+  <div style="position:relative;padding:var(--pady) var(--padx) 0;text-align:center;">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:clamp(26px,2vw,42px);font-weight:500;letter-spacing:.06em;color:var(--tx);">{{ clock }}</span>
+  </div>
+
+  <!-- PHASE A · WHO'S PLAYING -->
+  <main style="{{ aWrap }}">
+    <h1 style="margin:0;font-size:clamp(34px,3.2vw,60px);font-weight:800;letter-spacing:-.015em;text-align:center;">Who's playing?</h1>
+    <p style="margin:0;font-size:clamp(17px,1.2vw,24px);color:var(--tx2);text-align:center;">Select a user or sign in with new credentials</p>
+    <div role="radiogroup" aria-label="Accounts" style="display:flex;gap:clamp(18px,1.8vw,36px);align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:clamp(10px,1.6vh,24px);">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="5">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <button role="radio" aria-checked="{{ t.checked }}" aria-label="{{ t.aria }}" onClick="{{ t.onClick }}" onMouseEnter="{{ t.onEnter }}" onMouseLeave="{{ t.onLeave }}" style="{{ t.box }}">
+            <span style="{{ t.art }}">{{ t.glyph }}</span>
+          </button>
+          <span style="{{ t.nameStyle }}">{{ t.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+
+  <!-- PHASE B · SESSION + PASSCODE -->
+  <main style="{{ bWrap }}">
+
+    <aside aria-label="Selected account" style="flex:none;width:clamp(190px,17vw,300px);display:flex;flex-direction:column;align-items:center;gap:16px;animation:slideL .28s ease both;">
+      <div style="{{ heroArt }}">{{ heroGlyph }}</div>
+      <span style="font-size:clamp(19px,1.3vw,28px);font-weight:700;">{{ heroName }}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:clamp(14px,.9vw,17px);color:var(--tx2);">{{ heroLogin }}</span>
+      <span style="{{ badgeStyle }}">
+        <span style="{{ badgeShape }}"></span>
+        <span>{{ badgeText }}</span>
+      </span>
+    </aside>
+
+    <!-- session list -->
+    <section aria-label="Choose a session" style="{{ sesWrap }}">
+      <h2 style="margin:0 0 clamp(16px,2.4vh,34px);font-size:clamp(26px,2.2vw,42px);font-weight:800;letter-spacing:-.01em;">Where to?</h2>
+      <div role="radiogroup" aria-label="Sessions" style="display:flex;flex-direction:column;gap:clamp(10px,1.4vh,20px);">
+        <sc-for list="{{ sessions }}" as="x" hint-placeholder-count="2">
+          <button role="radio" aria-checked="{{ x.checked }}" aria-label="{{ x.aria }}" onClick="{{ x.onClick }}" style="{{ x.row }}">
+            <span style="{{ x.bar }}"></span>
+            <span style="{{ x.shape }}"></span>
+            <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
+              <span style="{{ x.nameStyle }}">{{ x.name }}</span>
+              <span style="{{ x.tagStyle }}">{{ x.tag }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- passcode -->
+    <section aria-label="Enter passcode" style="{{ padSection }}">
+      <h2 style="margin:0;font-size:clamp(22px,1.7vw,34px);font-weight:800;text-align:center;">{{ padTitle }}</h2>
+
+      <div aria-live="polite" aria-label="{{ maskAria }}" style="{{ dotsWrap }}">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+          <span style="{{ d.style }}"></span>
+        </sc-for>
+      </div>
+
+      <div role="group" aria-label="Numeric passcode pad" style="{{ pinWrap }}">
+        <sc-for list="{{ pinRows }}" as="row" hint-placeholder-count="4">
+          <div style="display:flex;gap:clamp(9px,.8vw,16px);justify-content:center;">
+            <sc-for list="{{ row.keys }}" as="k" hint-placeholder-count="3">
+              <button aria-label="{{ k.aria }}" onClick="{{ k.onClick }}" style="{{ k.box }}">
+                <span style="{{ k.num }}">{{ k.label }}</span>
+                <span style="{{ k.glyph }}">{{ k.g }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+
+      <div role="group" aria-label="On-screen keyboard" style="{{ kbdWrap }}">
+        <sc-for list="{{ kbdRows }}" as="row" hint-placeholder-count="5">
+          <div style="display:flex;gap:clamp(4px,.35vw,8px);justify-content:center;">
+            <sc-for list="{{ row.keys }}" as="k" hint-placeholder-count="12">
+              <button aria-label="{{ k.aria }}" onClick="{{ k.onClick }}" style="{{ k.box }}">
+                <span style="{{ k.sup }}">{{ k.supText }}</span>
+                <span style="{{ k.main }}">{{ k.label }}</span>
+                <span style="{{ k.glyph }}">{{ k.g }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+
+      <div role="status" aria-live="assertive" style="{{ statusStyle }}">
+        <span style="{{ statusIcon }}">{{ statusGlyph }}</span>
+        <span style="display:flex;flex-direction:column;gap:4px;text-align:left;">
+          <span style="font-size:clamp(18px,1.2vw,24px);font-weight:700;">{{ statusTitle }}</span>
+          <span style="font-size:clamp(15px,.95vw,19px);opacity:.86;font-weight:500;">{{ statusBody }}</span>
+        </span>
+      </div>
+      <div style="{{ demoHintStyle }}"><span style="font-family:'JetBrains Mono',monospace;">{{ demoHint }}</span></div>
+    </section>
+  </main>
+
+  <footer style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:0 var(--padx) var(--pady);">
+    <div role="group" aria-label="Power and display options" style="display:flex;align-items:center;gap:clamp(8px,.7vw,14px);">
+      <sc-for list="{{ power }}" as="p" hint-placeholder-count="3">
+        <button aria-label="{{ p.aria }}" onClick="{{ p.onClick }}" style="{{ p.box }}">
+          <span aria-hidden="true" style="font-size:18px;">{{ p.icon }}</span>
+          <span style="font-size:clamp(15px,.95vw,19px);font-weight:700;">{{ p.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:clamp(16px,1.6vw,34px);flex-wrap:wrap;justify-content:flex-end;">
+      <sc-for list="{{ hints }}" as="h" hint-placeholder-count="4">
+        <span style="display:flex;align-items:center;gap:10px;">
+          <span style="{{ h.badge }}">{{ h.btn }}</span>
+          <span style="font-size:clamp(15px,.95vw,19px);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);">{{ h.label }}</span>
+        </span>
+      </sc-for>
+    </div>
+  </footer>
+
+  <div aria-hidden="{{ okHidden }}" style="{{ okWrap }}">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:24px;animation:rise .3s ease both;">
+      <div style="width:104px;height:104px;border-radius:999px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:52px;color:var(--bg);">✓</div>
+      <div style="font-size:clamp(30px,2.4vw,48px);font-weight:800;">{{ okTitle }}</div>
+      <div style="font-size:clamp(17px,1.1vw,22px);color:var(--tx2);font-family:'JetBrains Mono',monospace;">{{ okSub }}</div>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#00b4d8&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#00b4d8&quot;,&quot;#ff6b35&quot;,&quot;#8ac926&quot;,&quot;#c77dff&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;showDemoHint&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const USERS = [
+  { name: 'Ada', login: 'ada', glyph: 'AD', pin: '1234', len: 4, c1: '#2b6cb0', c2: '#0b2545' },
+  { name: 'Kai', login: 'kai', glyph: 'KA', pin: '2468', len: 4, c1: '#b0442b', c2: '#2f1005' },
+  { name: 'Rin', login: 'rin', glyph: 'RI', pin: '314159', len: 6, c1: '#4f2bb0', c2: '#1a0b45' },
+  { name: 'Guest', login: 'guest', glyph: 'GU', pin: '', len: 0, c1: '#3f4a6b', c2: '#141a33' }
+];
+const SESSIONS = [
+  { name: 'KDE Plasma', tag: 'Wayland desktop', clip: 'polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)', color: '#1d99f3' },
+  { name: 'Steam Big Picture', tag: 'gamescope · controller', clip: 'polygon(50% 0,100% 50%,50% 100%,0 50%)', color: '#66c0f4' }
+];
+// digit -> controller glyph. Arrows type 1-4, face buttons type 5-7, shoulders 8-9, LT types 0.
+const PIN_KEYS = [
+  [['1','◀'], ['2','▲'], ['3','▶']],
+  [['4','▼'], ['5','Ⓐ'], ['6','Ⓑ']],
+  [['7','Ⓧ'], ['8','R1'], ['9','R3']],
+  [['⌫','L1'], ['0','L2'], ['↵','R2']]
+];
+const KB = [
+  [['`','~'],['1','!'],['2','@'],['3','#'],['4','$'],['5','%'],['6','^'],['7','&'],['8','*'],['9','('],['0',')'],['-','_'],['=','+'],['⌫','',2.6,'Ⓧ']],
+  [['⇥','',1.7],['q'],['w'],['e'],['r'],['t'],['y'],['u'],['i'],['o'],['p'],['[','{'],[']','}'],['\\','|',1.5]],
+  [['⇪','',2],['a'],['s'],['d'],['f'],['g'],['h'],['j'],['k'],['l'],[';',':'],["'",'"'],['↵','',2.4,'R2']],
+  [['⇧','',2.4,'L2'],['z'],['x'],['c'],['v'],['b'],['n'],['m'],[',','<'],['.','>'],['/','?'],['⇧','',2.2,'L2']],
+  [['PIN pad','',2.6,'Y'],['space','',9],['↵','',2.4,'R2']]
+];
+const LIGHT_ACCENT = { '#00b4d8': '#00607f', '#ff6b35': '#a33500', '#8ac926': '#3d6b0f', '#c77dff': '#6a25a8' };
+const ARROW_DIGIT = { ArrowLeft: '1', ArrowUp: '2', ArrowRight: '3', ArrowDown: '4' };
+
+class Component extends DCLogic {
+  state = {
+    theme: 'dark', phase: 'user', ui: 0, hov: -1, sel: -1, ses: 0, sesSet: false,
+    mode: 'pin', pass: '', kr: 1, kc: 1, pw: 0, pwOn: false,
+    status: 'idle', ok: false, clock: '', shake: 0
+  };
+  componentDidMount() {
+    this.tick(); this._t = setInterval(() => this.tick(), 20000);
+    this._w = (e) => this.onKey(e);
+    window.addEventListener('keydown', this._w);
+    requestAnimationFrame(() => { if (this._stage) this._stage.focus(); });
+  }
+  componentWillUnmount() { clearInterval(this._t); clearTimeout(this._a); window.removeEventListener('keydown', this._w); }
+  tick() { const d = new Date(); this.setState({ clock: String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') }); }
+
+  get user() { return USERS[Math.max(0, this.state.sel)]; }
+  get accent() { const a = this.props.accent || '#00b4d8'; return this.state.theme === 'light' ? (LIGHT_ACCENT[a.toLowerCase()] || a) : a; }
+  get kbRow() { return KB[this.state.kr] || KB[1]; }
+
+  onKey = (e) => {
+    const k = e.key, s = this.state;
+    if (s.ok) { if (k === 'Escape' || k === 'Enter') this.reset(); e.preventDefault(); return; }
+    if (k === 'F2') { e.preventDefault(); this.setState(x => ({ theme: x.theme === 'dark' ? 'light' : 'dark' })); return; }
+
+    if (s.phase === 'user') {
+      if (k === 'ArrowLeft') { e.preventDefault(); this.setState({ ui: clamp(s.ui - 1, USERS.length) }); }
+      else if (k === 'ArrowRight') { e.preventDefault(); this.setState({ ui: clamp(s.ui + 1, USERS.length) }); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); this.pickUser(s.ui); }
+      return;
+    }
+    if (s.phase === 'session') {
+      if (k === 'ArrowUp') { e.preventDefault(); this.setState({ ses: clamp(s.ses - 1, SESSIONS.length) }); }
+      else if (k === 'ArrowDown') { e.preventDefault(); this.setState({ ses: clamp(s.ses + 1, SESSIONS.length) }); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); this.pickSession(s.ses); }
+      else if (k === 'Escape') { e.preventDefault(); this.setState({ phase: 'user' }); }
+      return;
+    }
+    // passcode
+    if (k === 'y' || k === 'Y') { if (s.mode === 'pin') { e.preventDefault(); this.swap(); return; } }
+    if (k === 'F4') { e.preventDefault(); this.swap(); return; }
+    if (k === 'Enter') { e.preventDefault(); this.launch(); return; }
+    if (k === 'Backspace') { e.preventDefault(); this.del(); return; }
+    if (k === 'Escape') { e.preventDefault(); if (s.pass) this.del(); else this.setState({ phase: 'session', sesSet: false, status: 'idle' }); return; }
+
+    if (s.mode === 'pin') {
+      if (ARROW_DIGIT[k]) { e.preventDefault(); this.type(ARROW_DIGIT[k]); return; }
+      if (k.length === 1 && /[0-9]/.test(k)) { e.preventDefault(); this.type(k); return; }
+      if (k.length === 1 && 'abx'.includes(k.toLowerCase())) { e.preventDefault(); this.type({ a: '5', b: '6', x: '7' }[k.toLowerCase()]); return; }
+      return;
+    }
+    // keyboard mode: cursor navigation
+    if (k === 'ArrowUp') { e.preventDefault(); this.kMove(-1, 0); return; }
+    if (k === 'ArrowDown') { e.preventDefault(); this.kMove(1, 0); return; }
+    if (k === 'ArrowLeft') { e.preventDefault(); this.kMove(0, -1); return; }
+    if (k === 'ArrowRight') { e.preventDefault(); this.kMove(0, 1); return; }
+    if (k === ' ') { e.preventDefault(); this.pressKb(this.kbRow[this.state.kc]); return; }
+    if (k.length === 1 && /[\x20-\x7e]/.test(k)) { e.preventDefault(); this.type(k); }
+  };
+
+  kMove(dr, dc) {
+    const s = this.state;
+    if (dr) { const nr = clamp(s.kr + dr, KB.length); this.setState({ kr: nr, kc: Math.min(s.kc, KB[nr].length - 1) }); }
+    else this.setState({ kc: clamp(s.kc + dc, this.kbRow.length) });
+  }
+  pressKb(def) {
+    if (!def) return;
+    const l = def[0];
+    if (l === '⌫') return this.del();
+    if (l === '↵') return this.launch();
+    if (l === 'PIN pad') return this.swap();
+    if (l === 'space') return this.type(' ');
+    if (['⇥','⇪','⇧'].includes(l)) return;
+    this.type(l);
+  }
+  pickUser(i) { this.setState({ sel: i, ui: i, phase: 'session', pass: '', status: 'idle', sesSet: false }); }
+  pickSession(i) { this.setState({ ses: i, sesSet: true, phase: 'pass', status: 'idle' }); }
+  swap() { this.setState(s => ({ mode: s.mode === 'pin' ? 'kbd' : 'pin', kr: 1, kc: 1 })); }
+  del() { this.setState(s => ({ pass: s.pass.slice(0, -1), status: s.status === 'idle' ? 'idle' : 'idle' })); }
+  type(ch) {
+    if (this.state.status === 'auth') return;
+    const u = this.user, next = this.state.pass + ch;
+    this.setState({ pass: next, status: 'idle' });
+    if (this.state.mode === 'pin' && u.len && next.length >= u.len) setTimeout(() => this.launch(), 130);
+  }
+  launch() {
+    const u = this.user;
+    if (u.login !== 'guest' && !this.state.pass) { this.setState({ status: 'empty', shake: Date.now() }); return; }
+    this.setState({ status: 'auth' });
+    clearTimeout(this._a);
+    this._a = setTimeout(() => {
+      if (this.state.pass === u.pin) this.setState({ ok: true, status: 'idle' });
+      else this.setState({ status: 'error', pass: '', shake: Date.now() });
+    }, 1200);
+  }
+  reset() { this.setState({ ok: false, pass: '', status: 'idle', sel: -1, sesSet: false, phase: 'user', mode: 'pin' }); }
+
+  renderVals() {
+    const s = this.state, A = this.accent, u = this.user;
+    const ON = s.theme === 'light' ? '#ffffff' : '#04121a';
+    const isUser = s.phase === 'user', isSes = s.phase === 'session', isPass = s.phase === 'pass';
+
+    const tiles = USERS.map((x, i) => {
+      const foc = isUser && s.ui === i, hov = s.hov === i;
+      return {
+        name: x.name, glyph: x.glyph,
+        checked: s.sel === i ? 'true' : 'false',
+        aria: `${x.name}, ${x.login}`,
+        onClick: () => this.pickUser(i),
+        onEnter: () => this.setState({ hov: i, ui: i }),
+        onLeave: () => this.setState({ hov: -1 }),
+        box: `position:relative;background:none;border:0;padding:0;cursor:pointer;width:clamp(120px,11vw,182px);height:clamp(120px,11vw,182px);border-radius:16px;outline:${foc ? `5px solid ${A}` : '2px solid transparent'};outline-offset:6px;box-shadow:${foc ? `0 0 44px ${hexa(A,.55)}` : 'none'};transform:${foc ? 'scale(1.05)' : 'none'};transition:transform .09s linear;`,
+        art: `display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:16px;background:linear-gradient(150deg,${x.c1},${x.c2});font-size:clamp(30px,2.6vw,48px);font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,.9);`,
+        nameStyle: `font-size:clamp(17px,1.1vw,22px);font-weight:700;color:var(--tx);opacity:${foc || hov ? 1 : 0};transition:opacity .1s linear;`
+      };
+    }).concat([{
+      name: 'New credentials', glyph: '+', checked: 'false',
+      aria: 'Sign in with new credentials',
+      onClick: () => this.setState({ hov: -1 }),
+      onEnter: () => this.setState({ hov: USERS.length }), onLeave: () => this.setState({ hov: -1 }),
+      box: `position:relative;background:none;border:0;padding:0;cursor:pointer;width:clamp(120px,11vw,182px);height:clamp(120px,11vw,182px);border-radius:16px;outline:2px solid transparent;`,
+      art: `display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:16px;background:var(--surf);font-size:clamp(38px,3vw,60px);font-weight:300;color:var(--tx);`,
+      nameStyle: `font-size:clamp(17px,1.1vw,22px);font-weight:700;color:var(--tx);opacity:${s.hov === USERS.length ? 1 : 0};transition:opacity .1s linear;`
+    }]);
+
+    const sessions = SESSIONS.map((x, i) => {
+      const foc = isSes && s.ses === i, chosen = s.sesSet && s.ses === i;
+      return {
+        name: x.name, tag: x.tag,
+        checked: chosen ? 'true' : 'false',
+        aria: `${x.name}, ${x.tag}`,
+        onClick: () => this.pickSession(i),
+        row: `position:relative;display:flex;align-items:center;gap:clamp(14px,1.2vw,24px);background:none;border:0;cursor:pointer;text-align:left;padding:clamp(10px,1.4vh,18px) 0 clamp(10px,1.4vh,18px) clamp(18px,1.4vw,28px);transform:${foc ? 'translateX(10px)' : 'none'};transition:transform .09s linear;`,
+        bar: `position:absolute;left:0;top:8%;bottom:8%;width:6px;border-radius:3px;background:${foc ? A : 'transparent'};box-shadow:${foc ? `0 0 24px ${hexa(A,.7)}` : 'none'};`,
+        shape: `flex:none;width:clamp(34px,3.4vh,50px);height:clamp(34px,3.4vh,50px);background:${foc ? x.color : 'var(--tx2)'};clip-path:${x.clip};`,
+        nameStyle: `font-size:clamp(22px,1.7vw,34px);font-weight:${foc ? 800 : 600};color:${foc ? 'var(--tx)' : 'var(--tx2)'};`,
+        tagStyle: `font-size:clamp(14px,.9vw,18px);font-weight:600;color:${foc ? A : 'var(--tx2)'};`
+      };
+    });
+
+    const pinRows = PIN_KEYS.map(row => ({
+      keys: row.map(([label, g]) => {
+        const act = label === '⌫' ? () => this.del() : label === '↵' ? () => this.launch() : () => this.type(label);
+        const prime = label === '↵';
+        return {
+          label, g,
+          aria: label === '⌫' ? 'Delete, left bumper' : label === '↵' ? 'Confirm and launch, right trigger' : `${label}, ${g}`,
+          onClick: act,
+          box: `position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,.5vw,11px);width:clamp(78px,7.4vw,124px);height:clamp(56px,6.2vh,84px);border-radius:12px;cursor:pointer;background:${prime ? A : 'var(--surf)'};border:1px solid ${prime ? A : 'var(--line)'};`,
+          num: `font-family:'JetBrains Mono',monospace;font-size:clamp(21px,1.7vw,32px);font-weight:700;color:${prime ? ON : 'var(--tx)'};`,
+          glyph: `display:inline-flex;align-items:center;justify-content:center;min-width:clamp(24px,2vw,32px);height:clamp(24px,2vw,32px);padding:0 6px;border-radius:7px;background:${prime ? hexa('#000',.22) : 'var(--surf2)'};font-size:clamp(12px,.85vw,15px);font-weight:700;color:${prime ? ON : 'var(--tx2)'};`
+        };
+      })
+    }));
+
+    const kbdRows = KB.map((row, r) => ({
+      keys: row.map((def, c) => {
+        const [label, sup, w, g] = def;
+        const foc = isPass && s.mode === 'kbd' && s.kr === r && s.kc === c;
+        const wide = label.length > 1 && !g;
+        return {
+          label: label === 'space' ? '' : label, supText: sup || '', g: g || '',
+          aria: label === 'space' ? 'Space' : label === '⌫' ? 'Backspace' : label === '↵' ? 'Enter, launch' : label === 'PIN pad' ? 'Switch to PIN pad' : label,
+          onClick: () => { this.setState({ kr: r, kc: c }); this.pressKb(def); },
+          box: `position:relative;display:flex;align-items:center;justify-content:${g || wide ? 'space-between' : 'center'};gap:6px;flex:${w || 1} 0 auto;min-width:0;height:clamp(38px,4.6vh,58px);padding:0 clamp(6px,.5vw,11px);border-radius:9px;cursor:pointer;background:var(--surf);border:3px solid ${foc ? A : 'transparent'};box-shadow:${foc ? `0 0 0 3px var(--acc-d),0 0 26px ${hexa(A,.55)}` : 'inset 0 0 0 1px var(--line)'};`,
+          sup: `display:${sup ? 'block' : 'none'};position:absolute;top:4px;left:8px;font-family:'JetBrains Mono',monospace;font-size:clamp(10px,.7vw,13px);color:var(--tx2);`,
+          main: `font-family:'JetBrains Mono',monospace;font-size:clamp(13px,1vw,18px);font-weight:600;color:var(--tx);${sup ? 'margin-top:12px;' : ''}`,
+          glyph: `display:${g ? 'inline-flex' : 'none'};align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:var(--surf2);font-size:clamp(10px,.7vw,13px);font-weight:700;color:var(--tx2);`
+        };
+      })
+    }));
+
+    const cap = u.len || Math.max(4, s.pass.length + 1);
+    const dots = Array.from({ length: Math.max(cap, s.pass.length) }, (_, i) => ({
+      style: `width:clamp(14px,1.1vw,20px);height:clamp(14px,1.1vw,20px);border-radius:999px;background:${i < s.pass.length ? A : 'transparent'};border:3px solid ${i < s.pass.length ? A : 'var(--tx2)'};`
+    }));
+
+    const st = s.status;
+    const map = {
+      idle: ['', '', 'var(--tx2)', ''],
+      auth: ['Authenticating…', 'Verifying with PAM.', A, 'auth'],
+      error: ['Wrong passcode', `Authentication failed for ${u.login}. Two attempts remain.`, 'var(--err)', '✕'],
+      empty: ['Passcode required', 'Enter a passcode, or go back and pick Guest.', 'var(--err)', '!']
+    };
+    const [sTitle, sBody, sCol, sGlyph] = map[st] || map.idle;
+    const shown = st !== 'idle';
+
+    const power = [
+      { icon: '⏻', label: 'Shut down', aria: 'Shut down' },
+      { icon: '↻', label: 'Restart', aria: 'Restart' },
+      { icon: s.theme === 'dark' ? '☀' : '☾', label: s.theme === 'dark' ? 'Light' : 'Dark', aria: 'Toggle theme' }
+    ].map((p, i) => ({ ...p,
+      onClick: () => { if (i === 2) this.setState(x => ({ theme: x.theme === 'dark' ? 'light' : 'dark' })); },
+      box: `display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;cursor:pointer;background:none;border:2px solid var(--line);color:var(--tx);` }));
+
+    const hints = (isUser
+      ? [{ btn: 'Ⓐ', label: 'Select' }, { btn: 'Ⓑ', label: 'Back' }, { btn: '✛', label: 'Move' }]
+      : isSes
+      ? [{ btn: 'Ⓐ', label: 'Select' }, { btn: 'Ⓑ', label: 'Back' }, { btn: '✛', label: 'Move' }]
+      : s.mode === 'pin'
+      ? [{ btn: 'R2', label: 'Confirm' }, { btn: 'L1', label: 'Delete' }, { btn: 'Ⓨ', label: 'Keyboard' }, { btn: 'Ⓑ', label: 'Back' }]
+      : [{ btn: 'Ⓐ', label: 'Press key' }, { btn: 'R2', label: 'Confirm' }, { btn: 'Ⓨ', label: 'PIN pad' }, { btn: 'Ⓑ', label: 'Back' }]
+    ).map(h => ({ ...h, badge: `display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border-radius:999px;border:2px solid var(--tx2);color:var(--tx);font-size:clamp(13px,.9vw,16px);font-weight:800;` }));
+
+    return {
+      theme: s.theme, clock: s.clock, tiles, sessions, pinRows, kbdRows, dots, power, hints,
+      stageRef: (el) => { this._stage = el; }, onKey: this.onKey,
+      aWrap: `position:relative;flex:1;display:${isUser ? 'flex' : 'none'};flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,1.4vh,20px);padding:clamp(20px,3vh,44px) var(--padx);animation:rise .24s ease both;`,
+      bWrap: `position:relative;flex:1;display:${isUser ? 'none' : 'flex'};align-items:center;gap:clamp(30px,4vw,88px);padding:clamp(16px,2.4vh,36px) var(--padx);width:100%;max-width:1700px;margin:0 auto;`,
+      heroArt: `display:flex;align-items:center;justify-content:center;width:clamp(120px,11vw,182px);height:clamp(120px,11vw,182px);border-radius:16px;background:linear-gradient(150deg,${u.c1},${u.c2});font-size:clamp(30px,2.6vw,48px);font-weight:800;color:rgba(255,255,255,.9);`,
+      heroGlyph: u.glyph, heroName: u.name, heroLogin: '@' + u.login,
+      badgeStyle: `display:${s.sesSet ? 'inline-flex' : 'none'};align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:var(--surf);border:2px solid ${A};font-size:clamp(14px,.9vw,17px);font-weight:700;color:var(--tx);`,
+      badgeShape: `flex:none;width:16px;height:16px;background:${SESSIONS[s.ses].color};clip-path:${SESSIONS[s.ses].clip};`,
+      badgeText: SESSIONS[s.ses].name,
+      sesWrap: `flex:1;display:${isSes ? 'block' : 'none'};animation:rise .24s ease both;`,
+      padSection: `flex:1;display:${isPass ? 'flex' : 'none'};flex-direction:column;align-items:center;gap:clamp(14px,2vh,26px);animation:rise .24s ease both;`,
+      padTitle: s.mode === 'pin' ? `Enter your passcode` : `Enter your password`,
+      maskAria: `${s.pass.length} characters entered`,
+      dotsWrap: `display:flex;align-items:center;justify-content:center;gap:clamp(10px,.9vw,16px);min-height:clamp(20px,1.6vw,26px);animation:${s.shake && shown && st !== 'auth' ? 'shake .32s' : 'none'};`,
+      pinWrap: `display:${s.mode === 'pin' ? 'flex' : 'none'};flex-direction:column;gap:clamp(9px,.8vw,16px);`,
+      kbdWrap: `display:${s.mode === 'kbd' ? 'flex' : 'none'};flex-direction:column;gap:clamp(4px,.35vw,8px);width:min(100%,980px);`,
+      statusStyle: `display:${shown ? 'flex' : 'none'};align-items:center;gap:14px;padding:13px 20px;border-radius:14px;background:${st === 'auth' ? 'var(--acc-d)' : hexa('#ef476f', .14)};border:3px solid ${sCol};color:${sCol};`,
+      statusIcon: sGlyph === 'auth'
+        ? `flex:none;width:26px;height:26px;border-radius:999px;border:4px solid ${hexa(A,.28)};border-top-color:${A};animation:spin .7s linear infinite;`
+        : `flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:${sCol};color:var(--bg);font-weight:800;font-size:17px;`,
+      statusGlyph: sGlyph === 'auth' ? '' : sGlyph,
+      statusTitle: sTitle, statusBody: sBody,
+      demoHintStyle: `display:${this.props.showDemoHint === false || shown ? 'none' : 'block'};font-size:clamp(14px,.9vw,17px);color:var(--tx2);`,
+      demoHint: u.login === 'guest' ? 'guest needs no passcode — press R2 / Enter' : `demo passcode for ${u.login}: ${u.pin}`,
+      okHidden: s.ok ? 'false' : 'true',
+      okWrap: `position:absolute;inset:0;display:${s.ok ? 'flex' : 'none'};align-items:center;justify-content:center;background:var(--bg);z-index:30;`,
+      okTitle: `Welcome back, ${u.name}`,
+      okSub: `starting ${SESSIONS[s.ses].name} · Esc to replay`
+    };
+  }
+}
+function clamp(i, n) { return i < 0 ? 0 : i > n - 1 ? n - 1 : i; }
+function hexa(h, a) {
+  if (!h.startsWith('#')) return h;
+  const n = parseInt(h.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+</script>
+</body>
+</html>
